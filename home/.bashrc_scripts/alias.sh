@@ -24,6 +24,13 @@ fi
 alias ..="cd .."
 alias ...="cd ../.."
 
+# (2026-11-30, s-heppner)
+# aliases for tar, because I never remember the flags
+# Usage: targz archive.tar.gz dir/ file...
+#        untar archive.tar.gz
+alias targz='tar -czvf'
+alias untar='tar -xvf'
+
 # (2024-11-14, s-heppner)
 # alias for neovim, if it is installed
 if [ -f /usr/local/bin/nvim ]; then
