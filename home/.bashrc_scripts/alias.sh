@@ -31,12 +31,6 @@ alias ...="cd ../.."
 alias targz='tar -czvf'
 alias untar='tar -xvf'
 
-# (2024-11-14, s-heppner)
-# alias for neovim, if it is installed
-if [ -f /usr/local/bin/nvim ]; then
-    alias vim="nvim"
-fi
-
 # (2024-12-18, s-heppner)
 # alias for git-link-to-markdown
 if [ -f ~/.mybin/git-link-to-markdown ]; then
