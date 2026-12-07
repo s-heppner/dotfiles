@@ -7,7 +7,9 @@
 # the ANSI escape variables (COLOR_*) used by the prompt and into LS_COLORS.
 #
 # Switch palette live with the `base16-color-scheme` command (see bottom of file).
-# The active palette name persists per-machine in a small state file.
+# The active palette name persists per-machine in a small state file. On a
+# switch, the executables in BASE16_HOOKS_DIR run too, so other configs can
+# follow the palette.
 
 # --- Configuration ---------------------------------------------------------
 # Where palettes live and where the active choice is remembered. Both honour a
@@ -15,6 +17,8 @@
 # assignment keeps this file safe to re-source.
 BASE16_THEMES_DIR="${BASE16_THEMES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/s-heppner/base16/themes}"
 BASE16_STATE_FILE="${BASE16_STATE_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/base16-theme}"
+# Executables in this directory run on every palette switch (see `_bcs_run_hooks`).
+BASE16_HOOKS_DIR="${BASE16_HOOKS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/s-heppner/base16/hooks.d}"
 _BCS_DEFAULT_THEME="nord"
 
 # The 16 base16 slots, in order. Used for iteration.
@@ -75,11 +79,17 @@ _bcs_apply() {
     # shellcheck source=/dev/null
     source "$file"
 
-    # Every slot must be defined, otherwise refuse the palette.
+    # Every slot must be defined as exactly 6 hex digits, otherwise refuse the
+    # palette. Hooks get these values verbatim, so nothing else may get through.
     for slot in $_BCS_SLOTS; do
         hexvar="BASE$slot"
         if [ -z "${!hexvar:-}" ]; then
             printf 'base16: theme %s is missing BASE%s\n' "$name" "$slot" >&2
+            return 1
+        fi
+        if [[ ! "${!hexvar}" =~ ^[0-9a-fA-F]{6}$ ]]; then
+            printf 'base16: theme %s has an invalid BASE%s: %s\n' \
+                "$name" "$slot" "${!hexvar}" >&2
             return 1
         fi
     done
@@ -169,7 +179,58 @@ _bcs_set() {
         tmux source-file "$HOME/.tmux.conf" >/dev/null 2>&1
     fi
 
+    _bcs_run_hooks "$name"
+
     printf 'base16: theme set to %s\n' "$name"
+}
+
+# Succeed if <path> (symlinks followed) is safe to execute from: owned by the
+# current user and not world-writable. Group-writable is accepted only when the
+# group is the user's private group (same name as the user), which is the
+# default with a umask of 002.
+_bcs_safe_path() {
+    local uid group mode
+    read -r uid group mode < <(stat -L -c '%u %G %a' -- "$1" 2>/dev/null) \
+        || return 1
+    [ "$uid" = "$EUID" ] || return 1
+    (( 8#$mode & 8#002 )) && return 1
+    if (( 8#$mode & 8#020 )) && [ "$group" != "$(id -un)" ]; then
+        return 1
+    fi
+    return 0
+}
+
+# Run every executable in $BASE16_HOOKS_DIR, in name order, as
+# `<hook> <palette>`, with BASE00..BASE0F exported. Hooks let other configs
+# follow the palette (e.g. a desktop theme). Each hook runs in a subshell; a
+# failing or unsafe hook only prints a warning. Non-executable files (e.g. a
+# README) are ignored.
+_bcs_run_hooks() {
+    local name="$1" hook
+    [ -d "$BASE16_HOOKS_DIR" ] || return 0
+    if ! _bcs_safe_path "$BASE16_HOOKS_DIR"; then
+        printf 'base16: skipping hooks, unsafe owner or permissions: %s\n' \
+            "$BASE16_HOOKS_DIR" >&2
+        return 0
+    fi
+    for hook in "$BASE16_HOOKS_DIR"/*; do
+        if [ ! -f "$hook" ] || [ ! -x "$hook" ]; then
+            continue
+        fi
+        if ! _bcs_safe_path "$hook"; then
+            printf 'base16: skipping hook, unsafe owner or permissions: %s\n' \
+                "$hook" >&2
+            continue
+        fi
+        (
+            # The palette was validated by `_bcs_apply` just before.
+            # shellcheck source=/dev/null
+            source "$BASE16_THEMES_DIR/$name.sh"
+            export BASE00 BASE01 BASE02 BASE03 BASE04 BASE05 BASE06 BASE07 \
+                   BASE08 BASE09 BASE0A BASE0B BASE0C BASE0D BASE0E BASE0F
+            "$hook" "$name"
+        ) || printf 'base16: hook failed: %s\n' "$hook" >&2
+    done
 }
 
 base16-color-scheme() {

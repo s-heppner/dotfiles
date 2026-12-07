@@ -13,6 +13,7 @@ default, with **Everforest Dark Hard** shipped as a second example.
 | Loader (bash) | `home/.bashrc_scripts/colors.sh` |
 | Loader (tmux) | `mybin/base16-tmux`, wired up in `home/.tmux.conf` |
 | Active palette (per machine) | `${XDG_STATE_HOME:-~/.local/state}/base16-theme` |
+| Hooks (per machine, not in this repo) | `~/.config/s-heppner/base16/hooks.d/` |
 
 The palette directory is a normal, version-controlled dotfile; the *active
 choice* is stored per machine outside the repo so switching never dirties it.
@@ -27,11 +28,32 @@ base16-color-scheme nord       # shorthand for `set`
 ```
 
 Switching re-colors the current shell (prompt, `ls`) immediately and, if run
-inside tmux, reloads the tmux status bar too.
+inside tmux, reloads the tmux status bar too. Then it runs the hooks.
+
+## Hooks
+
+Hooks let other configs follow the palette, for example a desktop theme. A hook
+is an executable in `~/.config/s-heppner/base16/hooks.d/` (or
+`$BASE16_HOOKS_DIR`). `base16-color-scheme set <name>` runs every hook, in name
+order:
+
+- as `<hook> <name>`, in a subshell,
+- with `BASE00`–`BASE0F` of the new palette exported (6 hex digits, no `#`).
+
+Hooks run only on a switch, never at shell start. A hook that fails prints a
+warning, and the switch still succeeds. Files that are not executable (for
+example a README) are ignored.
+
+The hooks folder and each hook must be owned by you and must not be
+world-writable, otherwise they are skipped with a warning. Group-writable is
+accepted only when the group is your own private group (same name as your user,
+the default with a umask of `002`). Symlinks are allowed; the check applies to
+their target.
 
 ## The 16 slots
 
 Each palette file declares `BASE00`–`BASE0F` as 6-digit RGB hex (no `#`).
+A palette with a missing or invalid value is refused.
 Roles follow the base16 styling guidelines:
 
 | Slot | Role | Semantic `COLOR_*` |
