@@ -7,8 +7,6 @@ chmod +x ./symlink_dotfile.sh
 
 DOTFILE_DIR=$(dirname "$(pwd)")
 
-# NeoVIM
-./symlink_dotfile.sh ${DOTFILE_DIR}/home/.config/nvim ${HOME}/.config/nvim
 # tmux
 ./symlink_dotfile.sh ${DOTFILE_DIR}/home/.tmux.conf ${HOME}/.tmux.conf
 # git

@@ -28,7 +28,6 @@ However, the following is what I think is of note:
 - **Colors**: [base16](https://github.com/chriskempson/base16) terminal
 	palettes shared by bash and tmux, switchable at runtime with the
 	`base16-color-scheme` command. See [COLORS.md](./COLORS.md).
-- **Editor**: NeoVim configuration under `home/.config/nvim/`
 - **Terminal multiplexer**: tmux config at `home/.tmux.conf`
 - **Personal scripts**: `mybin/` — various shell utilities
 - **Windows**:
