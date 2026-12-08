@@ -27,7 +27,9 @@ However, the following is what I think is of note:
 	`PATH` of the desktop session, so its app menu finds `pipx`-installed programs
 - **Colors**: [base16](https://github.com/chriskempson/base16) terminal
 	palettes shared by bash and tmux, switchable at runtime with the
-	`base16-color-scheme` command. See [COLORS.md](./COLORS.md).
+	`base16-color-scheme` command. The palettes themselves are not in this
+	repo; without them, the terminal's own colors are used. See
+	[COLORS.md](./COLORS.md).
 - **Terminal multiplexer**: tmux config at `home/.tmux.conf`
 - **Personal scripts**: `mybin/` — various shell utilities
 - **Windows**:

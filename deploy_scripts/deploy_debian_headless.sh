@@ -21,15 +21,19 @@ DOTFILE_DIR=$(dirname "$(pwd)")
 # configs (e.g. for `tunnel`, `set_git_config`, `nas`).
 mkdir -p ${HOME}/.config/s-heppner
 # base16 color palettes (shared by bash and tmux; switch with `base16-color-scheme`).
-# `base16/` is a real directory: `themes/` links to this repo, and `hooks.d/`
-# holds hooks that other configs add (see COLORS.md).
-# Older deploys linked the whole `base16` directory. Remove that symlink first,
-# otherwise `themes` and `hooks.d` would be created inside this repo.
+# `base16/` and its subdirectories are real directories. Other repos add
+# palettes to `themes/` and hooks to `hooks.d/` (see COLORS.md). This repo ships
+# no palettes: without any, the built-in `terminal` palette is used.
+# Older deploys linked the whole `base16` directory, and later `themes` to this
+# repo. Remove those symlinks first, otherwise the directories would be created
+# inside this repo.
 if [ -L "${HOME}/.config/s-heppner/base16" ]; then
     rm "${HOME}/.config/s-heppner/base16"
 fi
-mkdir -p ${HOME}/.config/s-heppner/base16/hooks.d
-./symlink_dotfile.sh ${DOTFILE_DIR}/home/.config/s-heppner/base16/themes ${HOME}/.config/s-heppner/base16/themes
+if [ -L "${HOME}/.config/s-heppner/base16/themes" ]; then
+    rm "${HOME}/.config/s-heppner/base16/themes"
+fi
+mkdir -p ${HOME}/.config/s-heppner/base16/hooks.d ${HOME}/.config/s-heppner/base16/themes
 # emoji table for `emoji-to-clipboard`
 ./symlink_dotfile.sh ${DOTFILE_DIR}/home/.config/s-heppner/emoji ${HOME}/.config/s-heppner/emoji
 # Make my own scripts executable
