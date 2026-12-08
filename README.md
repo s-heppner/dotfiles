@@ -65,11 +65,19 @@ For the git `<tab>` autocompletion (as it seems not included by default):
 sudo apt install git-core bash-completion
 ```
 
-## Font 
-This setup expects a [NerdFont](https://github.com/ryanoasis/nerd-fonts), 
-that can be downloaded from the releases (e.g. JetBrains Mono)
+## Font
+The tmux status line uses [Nerd Font](https://github.com/ryanoasis/nerd-fonts)
+glyphs. Install a Nerd Font (e.g. JetBrains Mono) on the machine whose terminal
+shows the text. A server that you reach over SSH does not need it. With WSL,
+install the font in Windows, because Windows Terminal draws the text.
 
-Copy it to `~/.fonts` (or a subdirectory), then refresh the font cache:
+Download the font from the
+[releases](https://github.com/ryanoasis/nerd-fonts/releases), extract it to
+`~/.local/share/fonts/` (or a subdirectory), then refresh the font cache:
 ```bash
-fc-cache -f -v
+fc-cache -f
 ```
+
+Select the font in the terminal settings. A terminal that is already open
+loads a new font only after a restart. For GNOME Terminal, close all of its
+windows.
