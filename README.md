@@ -49,12 +49,6 @@ and is based on [this brilliant script](https://github.com/tomnomnom/dotfiles/bl
 The deployment scripts are used to actually deploy the dotfiles, 
 assuming you already have the github repository cloned and (for that)
 a basic ssh functionality setup. 
-In order to make the first setup easier, I created the 
-`./deploy_scripts/setup.sh` that
-
-- Creates an ssh-key for my own private gitea
-- Adds a temporary ssh config
-- Pulls the dotfiles repository
 
 # Dependencies
 The following are not hard dependencies (as in, everything will work
