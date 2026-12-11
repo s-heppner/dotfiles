@@ -7,3 +7,8 @@
 if [ -d "$HOME/.local/bin" ]; then
     PATH="$HOME/.local/bin:$PATH"
 fi
+
+# Let Qt 5 applications take their colors, style and icons from qt5ct. Qt 6 applications cannot
+# load it and keep their default platform theme. Without qt5ct installed, Qt 5 applications also
+# keep their default.
+export QT_QPA_PLATFORMTHEME=qt5ct
